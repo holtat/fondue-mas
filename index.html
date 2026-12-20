@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#07192e" />
+    <meta
+      name="description"
+      content="A Christmas songbook for the Fondue-mas bus ride to candlelight service in Philadelphia. Sing all six carols, even offline."
+    />
+    <title>Fondue-mas • Christmas Caroling</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./assets/icon-180.png" />
+    <link rel="icon" href="./assets/icon-192.png" />
+    <link
+      rel="preload"
+      as="font"
+      href="./assets/fonts/lobster.woff2"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+      <symbol id="snowflake" viewBox="0 0 24 24">
+        <path
+          d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3M9 20l3-3 3 3M3.6 10.7 7.7 9.5 6.6 5.4M17.4 18.6l-1.1-4.1 4.1-1.2M3.6 13.3l4.1 1.2-1.1 4.1M17.4 5.4l-1.1 4.1 4.1 1.2"
+        />
+      </symbol>
+      <symbol id="sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4.4" />
+        <path
+          d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+        />
+      </symbol>
+      <symbol id="moon" viewBox="0 0 24 24">
+        <path d="M21 14A9.2 9.2 0 1 1 10 3a7.7 7.7 0 0 0 11 11Z" />
+      </symbol>
+      <symbol id="qr" viewBox="0 0 24 24">
+        <path
+          d="M3 3h6v6H3zm12 0h6v6h-6zM3 15h6v6H3zM14 14h3v3h-3zm7 0v3m-1 4h1m-7 0h2"
+        />
+      </symbol>
+      <symbol id="share" viewBox="0 0 24 24">
+        <path
+          d="M12 15V2m-4 4 4-4 4 4M7.5 10H5a1 1 0 0 0-1 1v9a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 20v-9a1 1 0 0 0-1-1h-2.5"
+        />
+      </symbol>
+      <symbol id="notes" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M8 5 21 2v14a3.9 3 0 1 1-2-2.8V7l-9 2.1V18a4 3.2 0 1 1-2-2.8Z"
+        />
+      </symbol>
+      <symbol id="back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" /></symbol>
+      <symbol id="forward" viewBox="0 0 24 24">
+        <path d="m9 6 6 6-6 6" />
+      </symbol>
+      <symbol id="book" viewBox="0 0 24 24">
+        <path
+          d="M12 6C9 4 5 4 2 5v15c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v15"
+        />
+      </symbol>
+      <symbol id="lens" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6" />
+      </symbol>
+      <symbol id="awake" viewBox="0 0 24 24">
+        <path
+          d="M7 3a1.5 1.5 0 0 0-1.5 1.5v15A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5v-15A1.5 1.5 0 0 0 17 3zm4 15h2m0-12-3 5h4l-3 4"
+        />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M6 18 18 6" />
+      </symbol>
+    </svg>
+    <main id="home">
+      <section class="hero">
+        <div class="art"></div>
+        <div id="flakes" aria-hidden="true"></div>
+        <nav class="tools" aria-label="Songbook controls">
+          <button
+            id="snow"
+            class="circle"
+            title="Snowfall"
+            aria-label="Snowfall"
+          >
+            <svg><use href="#snowflake" /></svg>
+          </button>
+          <button class="circle theme">
+            <svg><use href="#sun" /></svg>
+          </button>
+          <button
+            id="show-qr"
+            class="circle"
+            title="Show QR code"
+            aria-label="Show QR code"
+          >
+            <svg><use href="#qr" /></svg>
+          </button>
+          <button class="share circle" aria-label="Share songbook">
+            <svg><use href="#share" /></svg><span>Share</span>
+          </button>
+        </nav>
+        <div class="invitation">
+          <div class="mark">
+            <span></span
+            ><img src="./assets/icons/pot.webp" alt="" /><span></span>
+          </div>
+          <h1 tabindex="-1">Fondue-mas</h1>
+          <p class="tagline">Christmas Caroling on the Road to Philly</p>
+          <p class="stop">
+            <span class="taper" aria-hidden="true"></span>Next stop: Candlelight
+            Service
+          </p>
+          <a class="primary" id="start"
+            ><svg><use href="#notes" /></svg>Start Singing<svg>
+              <use href="#forward" /></svg
+          ></a>
+        </div>
+      </section>
+      <section id="songbook" aria-labelledby="book-title">
+        <a id="resume" hidden></a>
+        <div class="book-head">
+          <h2 id="book-title" tabindex="-1">
+            <svg aria-hidden="true"><use href="#book" /></svg>Songbook
+          </h2>
+          <label class="search"
+            ><svg><use href="#lens" /></svg
+            ><input
+              type="search"
+              id="query"
+              placeholder="Search songs or lyrics"
+              aria-label="Search songs or lyrics"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+          /></label>
+        </div>
+        <ol id="list"></ol>
+        <div id="empty" hidden>
+          No carols found. <button id="clear">Clear search</button>
+        </div>
+        <div class="sr" role="status" id="matches"></div>
+        <footer>
+          <span class="trim"></span
+          ><img src="./assets/icons/holly.webp" alt="" /><span
+            class="trim"
+          ></span>
+        </footer>
+      </section>
+    </main>
+    <main id="reader" hidden>
+      <header>
+        <nav aria-label="Reading controls">
+          <a href="#songbook" class="return" aria-label="Back to songbook"
+            ><svg><use href="#back" /></svg><span>Songbook</span></a
+          >
+          <div class="sizes">
+            <button id="smaller" aria-label="Smaller lyrics">A−</button
+            ><button id="larger" aria-label="Larger lyrics">A+</button>
+          </div>
+          <button
+            id="wake"
+            title="Keep screen awake"
+            aria-label="Keep screen awake"
+            aria-pressed="false"
+          >
+            <svg><use href="#awake" /></svg>
+          </button>
+          <button class="theme">
+            <svg><use href="#sun" /></svg>
+          </button>
+          <button
+            class="share"
+            aria-label="Share this song"
+            title="Share this song"
+          >
+            <svg><use href="#share" /></svg>
+          </button>
+        </nav>
+      </header>
+      <article>
+        <div id="route" aria-hidden="true">
+          <img src="./assets/icons/bus.webp" alt="" />
+        </div>
+        <div class="heading">
+          <span id="number"></span>
+          <h1 tabindex="-1"></h1>
+        </div>
+        <div id="lyrics"></div>
+      </article>
+      <nav class="pager" aria-label="Change song">
+        <div>
+          <a id="prev"
+            ><svg><use href="#back" /></svg><span>Previous</span></a
+          >
+          <div class="progress">
+            <b id="position"></b><span id="preview"></span>
+          </div>
+          <a id="next"
+            ><span></span><svg><use href="#forward" /></svg
+          ></a>
+        </div>
+      </nav>
+    </main>
+    <main id="finish" hidden>
+      <div>
+        <div class="arrival">
+          <img src="./assets/icons/church.webp" alt="" /><span
+            class="taper"
+          ></span
+          ><span class="taper"></span>
+        </div>
+        <h1 tabindex="-1">We’ve arrived!</h1>
+        <p>May your Christmas be merry, bright, and extra cheesy.</p>
+        <p>🕯️ Merry Christmas from Fondue-mas!</p>
+        <a class="primary" href="#songbook"
+          ><svg><use href="#book" /></svg>Back to songbook</a
+        >
+      </div>
+    </main>
+    <dialog aria-labelledby="dialog-title">
+      <button class="dismiss" aria-label="Close">
+        <svg><use href="#close" /></svg>
+      </button>
+      <h2 id="dialog-title">Join the songbook</h2>
+      <p>Scan to open Fondue-mas</p>
+      <div id="code"></div>
+      <input readonly aria-label="Link" id="url" />
+      <button class="primary" id="copy">Copy link</button>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <noscript>Please enable JavaScript to open this songbook.</noscript>
+  </body>
+</html>
