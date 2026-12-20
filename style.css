@@ -662,6 +662,7 @@ article {
   color: var(--mint);
 }
 .pager {
+  padding-inline: max(var(--left), var(--right));
   position: fixed;
   bottom: 0;
   left: 0;
@@ -670,7 +671,11 @@ article {
   padding-bottom: var(--bottom);
 }
 .pager > div {
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: var(--button-width, 146px) minmax(0, 1fr) var(
+      --button-width,
+      146px
+    );
   padding-block: 13px;
 }
 .pager a {
@@ -830,6 +835,9 @@ dialog p {
   }
 }
 @media (max-width: 760px) {
+  .pager {
+    --button-width: 118px;
+  }
   .hero {
     height: auto;
     display: flex;
@@ -1015,6 +1023,9 @@ dialog p {
   }
 }
 @media (max-width: 369px) {
+  .pager {
+    --button-width: 104px;
+  }
   .ticket {
     --stub: 41px;
     gap: 8px;

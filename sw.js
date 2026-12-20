@@ -1,5 +1,5 @@
 const prefix = "fondue-mas:" + self.registration.scope + ":";
-const version = prefix + "v1";
+const version = prefix + "v2";
 const files = [
   "./",
   "index.html",
@@ -9,7 +9,15 @@ const files = [
   "manifest.webmanifest",
   "assets/qrcode.js",
   "assets/philly.webp",
-  ...[180, 192, 512].map((size) => "assets/icon-" + size + ".png"),
+  ...[
+    "apple-touch-icon",
+    "favicon-16",
+    "favicon-32",
+    "favicon-48",
+    "fondue-192",
+    "fondue-512",
+    "fondue-maskable",
+  ].map((name) => "assets/" + name + ".png"),
   ...["lobster", "fraunces", "nunito-sans"].map(
     (font) => "assets/fonts/" + font + ".woff2",
   ),

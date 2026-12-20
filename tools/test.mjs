@@ -1,3 +1,4 @@
+import { connectionTo } from "./connection.mjs";
 import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
 import { start, server } from "./server.mjs";
@@ -5,7 +6,6 @@ import { songs } from "../songs.js";
 import sharp from "sharp";
 import jsQR from "jsqr";
 const live = process.argv[2];
-const url = live || (await start());
 const errors = [];
 const limit = live ? 30000 : 6000;
 assert.equal(new Set(songs.map((s) => s.id)).size, songs.length);
@@ -13,7 +13,11 @@ assert(
   songs.every((s) => /^[a-z0-9-]+$/.test(s.id) && s.verses.length && s.title),
 );
 async function test(engine) {
-  const browser = await engine.launch();
+  const url = live || (await start());
+  const gate = live ? await connectionTo(url) : null;
+  const browser = await engine.launch(
+    gate ? { proxy: { server: gate.server } } : {},
+  );
   try {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
@@ -71,7 +75,38 @@ async function test(engine) {
     }
     await $("#query").fill("");
     console.log(engine.name(), "home, title and lyric search, QR verified");
+    const manifest = await page.evaluate(async () =>
+      (await fetch("./manifest.webmanifest")).json(),
+    );
+    assert.equal(manifest.start_url, "./");
+    assert.equal(manifest.display, "standalone");
+    assert(manifest.icons.some((icon) => icon.sizes === "512x512"));
+    // Capture the payload without opening an OS share sheet or changing the system clipboard.
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "share", {
+        configurable: true,
+        value: async (data) => (window.shared = data.url),
+      });
+    });
+    await $(".tools .share").click();
+    assert.equal(await page.evaluate(() => window.shared), url);
     await $("#start").click();
+    await $("#reader .share").click();
+    assert.equal(
+      await page.evaluate(() => window.shared),
+      url + "#song/" + songs[0].id,
+    );
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "share", { value: undefined });
+      Object.defineProperty(navigator, "clipboard", {
+        value: { writeText: async (text) => (window.copied = text) },
+      });
+    });
+    await $("#reader .share").click();
+    assert.equal(
+      await page.evaluate(() => window.copied),
+      url + "#song/" + songs[0].id,
+    );
     await $("#reader .theme").click();
     const initial = await $("#lyrics").evaluate((el) =>
       parseFloat(el.style.fontSize),
@@ -142,10 +177,27 @@ async function test(engine) {
     });
     assert(cached >= 20);
     if (engine === chromium) await context.setOffline(true);
-    else if (!live) {
+    if (gate) gate.disconnect();
+    else {
       server.close();
       server.closeAllConnections();
-    } else await context.route("**/*", route => route.abort());
+    }
+    const probe = await context.newPage();
+    await probe.goto(url);
+    // Check that an uncached request fails before testing cached pages.
+    assert.equal(
+      await probe.evaluate(async () => {
+        try {
+          await fetch("./README.md", { cache: "no-store" });
+          return true;
+        } catch {
+          return false;
+        }
+      }),
+      false,
+      "The browser still has network access",
+    );
+    await probe.close();
     await page.reload();
     await $("#reader .line").first().waitFor();
     const fresh = await context.newPage();
@@ -183,6 +235,21 @@ async function test(engine) {
       ]) {
         await page.setViewportSize({ width, height });
         await fits();
+        for (const selector of ["#preview", "#position"]) {
+          const box = await $(selector).boundingBox();
+          assert(
+            Math.abs(box.x + box.width / 2 - width / 2) < 1,
+            selector + " not centered at " + width + " on " + song.id,
+          );
+        }
+        assert(
+          await page.evaluate(() =>
+            [...document.querySelectorAll(".pager a")].every(
+              (el) => el.scrollWidth <= el.clientWidth,
+            ),
+          ),
+          "Footer button overflow",
+        );
       }
       await page.evaluate(() =>
         scrollTo(0, document.documentElement.scrollHeight),
@@ -229,6 +296,7 @@ async function test(engine) {
       "cached assets, offline reload, direct links, sizes, all songs and finish verified",
     );
   } finally {
+    gate?.disconnect();
     await browser.close();
   }
 }
