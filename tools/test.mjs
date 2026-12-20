@@ -41,6 +41,14 @@ async function test(engine) {
       );
     await page.goto(url, { waitUntil: "load" });
     await $("#start[href]").waitFor();
+    // Messages can tile multiple Open Graph images within a single preview.
+    const card = $('meta[property="og:image"]');
+    assert.equal(await card.count(), 1);
+    assert.equal(
+      await card.getAttribute("content"),
+      await $('meta[name="twitter:image"]').getAttribute("content"),
+    );
+
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await $(".ticket").count(), songs.length);
     assert.equal(await $(".light").count(), 0);
