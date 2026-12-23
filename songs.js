@@ -1,5 +1,14 @@
 // Keep each id stable so bookmarks and saved progress survive reordering.
 // A refrain (when present) is sung after every verse.
+const sleighChorus = `Jingle bells, jingle bells,
+Jingle all the way!
+Oh, what fun it is to ride
+In a one-horse open sleigh!`;
+const spellingCues = `Love … J-I-N-G-L-E Bells
+Holiday … J-I-N-G-L-E Bells
+Happy … J-I-N-G-L-E
+B-E-double-L-S!`;
+
 export const songs = [
   {
     id: "emmanuel",
@@ -207,50 +216,41 @@ Christ the Lord!`,
   },
   {
     id: "jingle-bells",
-    title: "Jingle Bells",
+    title: "J-I-N-G-L-E Bells",
+    artist: "Frank Sinatra",
     icon: "bells",
-    verses: [
-      `Dashing through the snow
-In a one-horse open sleigh,
-O’er the fields we go,
-Laughing all the way.
-Bells on bobtails ring,
-Making spirits bright,
+    sections: [
+      {
+        label: "Choir cues · Intro",
+        text: spellingCues + "\nLove … J-I-N-G-L-E Bells",
+      },
+      {
+        label: "Chorus",
+        chorus: true,
+        text: sleighChorus + "\n" + sleighChorus,
+      },
+      {
+        label: "Verse · Choir in parentheses",
+        text: `Dashing through the snow (Rudolph)
+In a one-horse open sleigh (Today)
+O’er the fields we go (Rudolph)
+Laughing all the way (Today)
+Bells on bobtail ring,
+Making our spirits bright,
 What fun it is to ride and sing
-A sleighing song tonight! Oh!`,
-      `A day or two ago
-I thought I’d take a ride,
-And soon Miss Fanny Bright
-Was seated by my side.
-The horse was lean and lank,
-Misfortune seemed his lot;
-He got into a drifted bank
-And then we got upsot. Oh!`,
-      `A day or two ago,
-The story I must tell,
-I went out on the snow,
-And on my back I fell.
-A gent was riding by
-In a one-horse open sleigh;
-He laughed as there I sprawling lay,
-But quickly drove away. Oh!`,
-      `Now the ground is white,
-Go it while you’re young,
-Take the girls tonight
-And sing this sleighing song.
-Just get a bobtailed bay,
-Two-forty as his speed,
-Hitch him to an open sleigh
-And crack! You’ll take the lead. Oh!`,
+A sleighing song tonight!`,
+      },
+      {
+        label: "Short chorus",
+        chorus: true,
+        text: sleighChorus.replace("bells, jingle", "bells, jing-jingle"),
+      },
+      {
+        label: "Choir cues · Ending",
+        text:
+          spellingCues +
+          "\nLove … Jingle bells, all the way!\n(Jingle all the way!)",
+      },
     ],
-    refrainLabel: "Chorus",
-    refrain: `Jingle bells, jingle bells,
-Jingle all the way!
-Oh, what fun it is to ride
-In a one-horse open sleigh! Hey!
-Jingle bells, jingle bells,
-Jingle all the way!
-Oh, what fun it is to ride
-In a one-horse open sleigh!`,
   },
 ];

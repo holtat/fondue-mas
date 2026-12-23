@@ -474,6 +474,24 @@ input::placeholder {
 .ticket span {
   padding: 15px 0;
 }
+.artist:not(:empty) {
+  display: block;
+  margin-top: 4px;
+  font:
+    700 15px/1.25 Nunito,
+    sans-serif;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.artist:empty {
+  display: none;
+}
+.heading > div {
+  min-width: 0;
+}
+.echo {
+  color: var(--mint);
+}
 .ticket svg {
   color: var(--gold);
   stroke-width: 2;

@@ -10,7 +10,10 @@ const errors = [];
 const limit = live ? 30000 : 6000;
 assert.equal(new Set(songs.map((s) => s.id)).size, songs.length);
 assert(
-  songs.every((s) => /^[a-z0-9-]+$/.test(s.id) && s.verses.length && s.title),
+  songs.every(
+    (s) =>
+      /^[a-z0-9-]+$/.test(s.id) && (s.sections || s.verses).length && s.title,
+  ),
 );
 async function test(engine) {
   const url = live || (await start());
@@ -69,15 +72,18 @@ async function test(engine) {
     assert.equal(await $("#flakes i").count(), 0);
     await $("#query").fill("zzxxnever");
     await $("#clear").click();
+    const last = songs.at(-1);
     for (const term of [
-      songs.at(-1).title,
-      songs.at(-1).verses[0].split("\n")[0],
+      last.title,
+      ...(last.artist ? [last.artist] : []),
+      last.id === "jingle-bells" ? "Jingle Bells" : last.title,
+      (last.sections?.[0].text || last.verses[0]).split("\n")[0],
     ]) {
       await $("#query").fill(term);
       await $(".ticket:visible").first().waitFor();
       assert(
-        (await $(".ticket:visible span").allTextContents()).includes(
-          songs.at(-1).title,
+        (await $(".ticket:visible").allTextContents()).some((text) =>
+          text.includes(last.title),
         ),
       );
     }
@@ -220,11 +226,27 @@ async function test(engine) {
     for (const [i, song] of songs.entries()) {
       assert.equal(page.url(), url + "#song/" + song.id);
       assert.equal(await $("#reader h1").textContent(), song.title);
-      assert.equal(await $(".verse").count(), song.verses.length);
-      assert.equal(
-        await $(".chorus").count(),
-        song.refrain ? song.verses.length : 0,
-      );
+      if (song.sections) {
+        assert.deepEqual(
+          await $("#lyrics h2").allTextContents(),
+          song.sections.map((s) => s.label),
+        );
+        assert.deepEqual(
+          await $("#lyrics .line").allTextContents(),
+          song.sections.flatMap((s) => s.text.split("\n")),
+        );
+        assert.equal(
+          await $(".chorus").count(),
+          song.sections.filter((s) => s.chorus).length,
+        );
+      } else {
+        assert.equal(await $(".verse").count(), song.verses.length);
+        assert.equal(
+          await $(".chorus").count(),
+          song.refrain ? song.verses.length : 0,
+        );
+      }
+      assert.equal(await $("#artist").textContent(), song.artist || "");
       assert.equal(await $("#route .lit").count(), i + 1);
       assert.equal(
         await $("#position").textContent(),

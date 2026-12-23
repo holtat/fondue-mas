@@ -159,10 +159,27 @@ const number = (i) => String(i + 1).padStart(2, "0");
 const normalize = (text) =>
   text
     .toLowerCase()
+    .replace(/\b(?:[a-z]-){2,}[a-z]\b/g, (word) => word.replaceAll("-", ""))
     .replace(/[’']/g, "")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 $("#start").href = link(songs[0]);
+function sectionsFor(song) {
+  if (song.sections) return song.sections;
+  return song.verses.flatMap((text, n) => {
+    const verse = { label: "Verse " + (n + 1), text };
+    return song.refrain
+      ? [
+          verse,
+          {
+            label: song.refrainLabel || "Refrain",
+            text: song.refrain,
+            chorus: true,
+          },
+        ]
+      : [verse];
+  });
+}
 const entries = songs.map((song, i) => {
   const li = element("li");
   const row = element("a", null, "ticket");
@@ -171,21 +188,26 @@ const entries = songs.map((song, i) => {
   image.src = "./assets/icons/" + song.icon + ".webp";
   image.alt = "";
   const arrow = $("#start svg:last-child").cloneNode(true);
-  row.append(
-    element("b", number(i)),
-    image,
-    element("span", song.title),
-    arrow,
-  );
+  const name = element("span", song.title);
+  if (song.artist) name.append(element("small", song.artist, "artist"));
+  row.append(element("b", number(i)), image, name, arrow);
   li.append(row);
   $("#list").append(li);
   const lamp = element("span");
   lamp.style.setProperty("--bulb", ["#ff7365", "#ffd477", "#6ee1b0"][i % 3]);
   $("#route").append(lamp);
+  const sections = sectionsFor(song);
   return {
     li,
     lamp,
-    text: normalize([song.title, ...song.verses, song.refrain].join(" ")),
+    sections,
+    text: normalize(
+      [
+        song.title,
+        song.artist,
+        ...sections.map((section) => section.text),
+      ].join(" "),
+    ),
   };
 });
 function filter() {
@@ -210,7 +232,15 @@ function stanza(heading, lines, chorus = false) {
   const block = element("section", null, chorus ? "chorus" : "verse");
   block.append(element("h2", heading));
   const p = element("p");
-  for (const line of lines.split("\n")) p.append(element("span", line, "line"));
+  for (const line of lines.split("\n")) {
+    const lyric = element("span", null, "line");
+    for (const part of line.split(/(\([^)]*\))/)) {
+      lyric.append(
+        part.startsWith("(") ? element("strong", part, "echo") : part,
+      );
+    }
+    p.append(lyric);
+  }
   block.append(p);
   return block;
 }
@@ -221,6 +251,7 @@ function showSong(i) {
   entries.forEach(({ lamp }, j) => lamp.classList.toggle("lit", j <= i));
   $("#number").textContent = number(i);
   $("#reader h1").textContent = song.title;
+  $("#artist").textContent = song.artist || "";
   $("#position").textContent = i + 1 + " of " + songs.length;
   $("#preview").textContent = next
     ? "Next: " + next.title
@@ -230,13 +261,9 @@ function showSong(i) {
   $("#next").href = next ? link(next) : "#arrived";
   $("#next span").textContent = next ? "Next" : "Finish";
   $("#lyrics").replaceChildren();
-  song.verses.forEach((verse, n) => {
-    $("#lyrics").append(stanza("Verse " + (n + 1), verse));
-    if (song.refrain)
-      $("#lyrics").append(
-        stanza(song.refrainLabel || "Refrain", song.refrain, true),
-      );
-  });
+  for (const { label, text, chorus } of entries[i].sections) {
+    $("#lyrics").append(stanza(label, text, chorus));
+  }
   save("last", song.id);
 }
 
