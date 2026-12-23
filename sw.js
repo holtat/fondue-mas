@@ -1,5 +1,5 @@
 const prefix = "fondue-mas:" + self.registration.scope + ":";
-const version = prefix + "v4";
+const version = prefix + "v5";
 const files = [
   "./",
   "index.html",

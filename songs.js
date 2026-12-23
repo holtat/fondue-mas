@@ -1,13 +1,12 @@
 // Keep each id stable so bookmarks and saved progress survive reordering.
 // A refrain (when present) is sung after every verse.
-const sleighChorus = `Jingle bells, jingle bells,
+const sleighChorus = `Jingle bells, jingle bells
 Jingle all the way!
 Oh, what fun it is to ride
 In a one-horse open sleigh!`;
-const spellingCues = `Love … J-I-N-G-L-E Bells
-Holiday … J-I-N-G-L-E Bells
-Happy … J-I-N-G-L-E
-B-E-double-L-S!`;
+const choirOpening = `I love those J-I-N-G-L-E bells
+Those holiday J-I-N-G-L-E bells
+Those happy J-I-N-G-L-E B-E, double-L-S`;
 
 export const songs = [
   {
@@ -221,8 +220,8 @@ Christ the Lord!`,
     icon: "bells",
     sections: [
       {
-        label: "Choir cues · Intro",
-        text: spellingCues + "\nLove … J-I-N-G-L-E Bells",
+        label: "Choir · Intro",
+        text: choirOpening + "\nI love those J-I-N-G-L-E bells",
       },
       {
         label: "Chorus",
@@ -246,10 +245,10 @@ A sleighing song tonight!`,
         text: sleighChorus.replace("bells, jingle", "bells, jing-jingle"),
       },
       {
-        label: "Choir cues · Ending",
+        label: "Choir · Ending",
         text:
-          spellingCues +
-          "\nLove … Jingle bells, all the way!\n(Jingle all the way!)",
+          choirOpening +
+          "\nI love those jingle bells, all the way!\n(Jingle all the way!)",
       },
     ],
   },
